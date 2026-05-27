@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FocusFlow - Pomodoro & Tarefas</title>
+    <meta name="description" content="Um gerenciador de tarefas moderno e minimalista com cronômetro Pomodoro integrado para maximizar sua produtividade.">
+    <!-- Google Fonts: Outfit e Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-decorations" aria-hidden="true">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+        <div class="circle circle-3"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header / Dashboard de Estatísticas -->
+        <header class="app-header glass-panel">
+            <div class="logo-area">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                </svg>
+                <h1>FocusFlow</h1>
+            </div>
+            <div class="stats-dashboard">
+                <div class="stat-card" id="stat-pomodoros-container">
+                    <span class="stat-value" id="stat-completed-pomodoros">0</span>
+                    <span class="stat-label">Ciclos</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-card" id="stat-time-container">
+                    <span class="stat-value" id="stat-total-minutes">0h 00m</span>
+                    <span class="stat-label">Tempo Foco</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-card" id="stat-tasks-container">
+                    <span class="stat-value" id="stat-completed-tasks">0</span>
+                    <span class="stat-label">Tarefas</span>
+                </div>
+            </div>
+            <button id="btn-settings-toggle" class="btn-icon" aria-label="Abrir Configurações">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+            </button>
+        </header>
+
+        <!-- Layout Principal Grid -->
+        <main class="main-layout">
+            
+            <!-- Coluna Esquerda: Temporizador Pomodoro -->
+            <section class="timer-section glass-panel">
+                <!-- Modos do Temporizador (Foco / Pausa Curta / Pausa Longa) -->
+                <div class="timer-modes" role="tablist">
+                    <button id="mode-focus" class="mode-tab active" role="tab" aria-selected="true">Foco</button>
+                    <button id="mode-short-break" class="mode-tab" role="tab" aria-selected="false">Pausa Curta</button>
+                    <button id="mode-long-break" class="mode-tab" role="tab" aria-selected="false">Pausa Longa</button>
+                </div>
+
+                <!-- Temporizador Visual -->
+                <div class="timer-display-container">
+                    <svg class="progress-ring" viewBox="0 0 220 220">
+                        <circle class="progress-ring-bg" cx="110" cy="110" r="95" stroke-width="8"></circle>
+                        <circle id="progress-ring-bar" class="progress-ring-bar" cx="110" cy="110" r="95" stroke-width="8" stroke-dasharray="596.9" stroke-dashoffset="596.9"></circle>
+                    </svg>
+                    <div class="timer-texts">
+                        <span id="timer-countdown" class="countdown-digits">25:00</span>
+                        <span id="timer-state-label" class="state-label">Hora de focar!</span>
+                    </div>
+                </div>
+
+                <!-- Painel da Tarefa em Foco Atual -->
+                <div class="active-task-banner" id="active-task-display">
+                    <span class="active-task-prefix">Focando em:</span>
+                    <span id="active-task-name" class="active-task-title">Nenhuma tarefa selecionada</span>
+                </div>
+
+                <!-- Controles do Temporizador -->
+                <div class="timer-controls">
+                    <button id="btn-timer-toggle" class="btn-primary" aria-label="Iniciar foco">
+                        <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
+                            <polygon points="5 3 19 12 5 21 5 3"/>
+                        </svg>
+                        <svg class="icon-pause hidden" viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
+                            <rect x="6" y="4" width="4" height="16"/>
+                            <rect x="14" y="4" width="4" height="16"/>
+                        </svg>
+                        <span id="btn-timer-text">Iniciar</span>
+                    </button>
+                    <button id="btn-timer-skip" class="btn-secondary" aria-label="Pular ciclo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+                            <polygon points="5 4 15 12 5 20 5 4"/>
+                            <line x1="19" y1="5" x2="19" y2="19"/>
+                        </svg>
+                    </button>
+                    <button id="btn-timer-reset" class="btn-secondary" aria-label="Reiniciar ciclo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+                            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                        </svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Coluna Direita: Gerenciador de Tarefas -->
+            <section class="tasks-section glass-panel">
+                <div class="tasks-header">
+                    <h2>Suas Tarefas</h2>
+                    <!-- Filtros de Tarefas -->
+                    <div class="task-filters">
+                        <button id="filter-all" class="filter-btn active">Todas</button>
+                        <button id="filter-active" class="filter-btn">Ativas</button>
+                        <button id="filter-completed" class="filter-btn">Concluídas</button>
+                    </div>
+                </div>
+
+                <!-- Input para Nova Tarefa -->
+                <form id="task-form" class="task-form">
+                    <div class="input-wrapper">
+                        <input type="text" id="task-input" placeholder="O que você vai fazer hoje?" required maxlength="60">
+                        <div class="estimate-wrapper" title="Pomodoros estimados para esta tarefa">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                            <input type="number" id="task-est-pomodoros" min="1" max="10" value="1" aria-label="Pomodoros estimados">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-add" aria-label="Adicionar tarefa">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+                            <line x1="12" y1="5" x2="12" y2="19"/>
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                        </svg>
+                    </button>
+                </form>
+
+                <!-- Lista de Tarefas -->
+                <div class="tasks-list-container">
+                    <ul id="tasks-list" class="tasks-list">
+                        <!-- Tarefas injetadas via Javascript -->
+                    </ul>
+                    <!-- Estado vazio -->
+                    <div id="tasks-empty-state" class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="48" height="48">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <line x1="16" y1="13" x2="8" y2="13"/>
+                            <line x1="16" y1="17" x2="8" y2="17"/>
+                            <polyline points="10 9 9 9 8 9"/>
+                        </svg>
+                        <p>Nenhuma tarefa por aqui. Adicione uma acima!</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Rodapé simples -->
+        <footer class="app-footer">
+            <p>FocusFlow &copy; 2026. Desenvolvido com Antigravity &hearts;</p>
+        </footer>
+    </div>
+
+    <!-- Modal de Configurações -->
+    <div id="settings-modal" class="modal-overlay hidden" aria-hidden="true" role="dialog">
+        <div class="modal-content glass-panel animate-scale-up">
+            <div class="modal-header">
+                <h2>Configurações</h2>
+                <button id="btn-settings-close" class="btn-icon" aria-label="Fechar Configurações">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="settings-form">
+                    <div class="config-group">
+                        <h3>Duração dos Ciclos (minutos)</h3>
+                        <div class="config-grid">
+                            <div class="config-field">
+                                <label for="cfg-focus">Foco</label>
+                                <input type="number" id="cfg-focus" min="1" max="60" value="25">
+                            </div>
+                            <div class="config-field">
+                                <label for="cfg-short">Pausa Curta</label>
+                                <input type="number" id="cfg-short" min="1" max="30" value="5">
+                            </div>
+                            <div class="config-field">
+                                <label for="cfg-long">Pausa Longa</label>
+                                <input type="number" id="cfg-long" min="1" max="60" value="15">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="config-group">
+                        <h3>Alertas Sonoros</h3>
+                        <div class="toggle-field">
+                            <span>Sino ao finalizar ciclos</span>
+                            <label class="switch-toggle">
+                                <input type="checkbox" id="cfg-sound" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary btn-block">Salvar Configurações</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
